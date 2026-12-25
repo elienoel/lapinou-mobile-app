@@ -75,23 +75,23 @@ void main() {
       expect(currencyByCode('XAF').format(-4500, showSign: true), '-4${_nnbsp}500 FCFA');
     });
 
-    test('unknown or missing codes fall back to the euro', () {
-      expect(currencyByCode(null).code, 'EUR');
-      expect(currencyByCode('???').code, 'EUR');
+    test('unknown or missing codes fall back to XOF (FCFA)', () {
+      expect(currencyByCode(null).code, 'XOF');
+      expect(currencyByCode('???').code, 'XOF');
       expect(currencyByCode('XOF').name, contains('BCEAO'));
     });
 
     test('currency list matches what the server accepts, without duplicates', () {
       const serverCodes = [
-        'EUR', 'XOF', 'XAF', 'USD', 'GBP', 'CHF', 'CAD', 'MAD', 'TND', 'DZD', 'NGN', 'GHS', 'GNF', 'CDF',
+        'XOF', 'XAF', 'EUR', 'USD', 'GBP', 'CHF', 'CAD', 'MAD', 'TND', 'DZD', 'NGN', 'GHS', 'GNF', 'CDF',
       ];
       expect(kCurrencies.map((c) => c.code).toList(), serverCodes);
     });
 
-    test('AuthUser keeps the currency and defaults to euro', () {
-      expect(AuthUser.fromJson({'id': 1, 'username': 'u'}).currency, 'EUR');
-      final u = AuthUser.fromJson({'id': 1, 'username': 'u', 'currency': 'XOF'});
-      expect(AuthUser.fromJson(u.toJson()).currency, 'XOF');
+    test('AuthUser keeps the currency and defaults to XOF', () {
+      expect(AuthUser.fromJson({'id': 1, 'username': 'u'}).currency, 'XOF');
+      final u = AuthUser.fromJson({'id': 1, 'username': 'u', 'currency': 'EUR'});
+      expect(AuthUser.fromJson(u.toJson()).currency, 'EUR');
       expect(u.copyWith(currency: 'USD').currency, 'USD');
       expect(u.copyWith(currency: 'USD').username, 'u');
     });
@@ -112,7 +112,7 @@ void main() {
       expect(find.byIcon(Icons.check_circle), findsOneWidget);
       expect(
         tester.widget<Text>(find.byKey(const ValueKey('currency-preview'))).data,
-        '+45${_nnbsp}000,00 €',
+        '+45${_nnbsp}000 FCFA',
       );
     });
 
@@ -124,26 +124,26 @@ void main() {
       final bodies = <String>[];
       final client = MockClient((req) async {
         bodies.add('${req.method} ${req.url.path} ${req.body}');
-        return _json({'success': true, 'data': {'id': 7, 'username': 'u', 'currency': 'XOF'}});
+        return _json({'success': true, 'data': {'id': 7, 'username': 'u', 'currency': 'EUR'}});
       });
 
       await http.runWithClient(() async {
         await tester.pumpWidget(_app(auth, const CurrencySettingsScreen()));
-        await tester.tap(find.byKey(const ValueKey('currency-XOF')));
+        await tester.tap(find.byKey(const ValueKey('currency-EUR')));
         await tester.pumpAndSettle();
       }, () => client);
 
       expect(bodies, hasLength(1));
       expect(bodies.single, startsWith('PATCH /api/auth/users/me/'));
-      expect(jsonDecode(bodies.single.split(' ').skip(2).join(' ')), {'currency': 'XOF'});
-      expect(auth.currency.code, 'XOF');
+      expect(jsonDecode(bodies.single.split(' ').skip(2).join(' ')), {'currency': 'EUR'});
+      expect(auth.currency.code, 'EUR');
       expect(
         tester.widget<Text>(find.byKey(const ValueKey('currency-preview'))).data,
-        '+45${_nnbsp}000 FCFA',
+        '+45${_nnbsp}000,00 €',
       );
       // la devise est aussi mémorisée localement (reprise au prochain lancement)
       final saved = jsonDecode((await SharedPreferences.getInstance()).getString('user_data')!);
-      expect(saved['currency'], 'XOF');
+      expect(saved['currency'], 'EUR');
     });
 
     testWidgets('a failed save restores the previous currency and says so', (tester) async {
@@ -176,11 +176,11 @@ void main() {
 
       await http.runWithClient(() async {
         await tester.pumpWidget(_app(auth, const CurrencySettingsScreen()));
-        await tester.tap(find.byKey(const ValueKey('currency-XOF')));
+        await tester.tap(find.byKey(const ValueKey('currency-EUR')));
         await tester.pumpAndSettle();
       }, () => client);
 
-      expect(auth.currency.code, 'EUR');
+      expect(auth.currency.code, 'XOF');
       expect(find.textContaining("n'a pas été modifiée"), findsOneWidget);
     });
   });
@@ -210,12 +210,12 @@ void main() {
       }
 
       await open(null);
-      expect(find.textContaining('€'), findsWidgets);
-      expect(find.textContaining('FCFA'), findsNothing);
-
-      await open('XOF');
       expect(find.textContaining('FCFA'), findsWidgets);
       expect(find.textContaining('€'), findsNothing);
+
+      await open('EUR');
+      expect(find.textContaining('€'), findsWidgets);
+      expect(find.textContaining('FCFA'), findsNothing);
     });
   });
 }

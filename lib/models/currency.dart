@@ -33,26 +33,22 @@ class AppCurrency {
 }
 
 const AppCurrency kDefaultCurrency = AppCurrency(
-  code: 'EUR',
-  symbol: '€',
-  name: 'Euro',
+  code: 'XOF',
+  symbol: 'FCFA',
+  name: 'Franc CFA (BCEAO)',
+  decimals: 0,
 );
 
 /// Liste identique à celle acceptée par le serveur.
 const List<AppCurrency> kCurrencies = [
   kDefaultCurrency,
   AppCurrency(
-    code: 'XOF',
-    symbol: 'FCFA',
-    name: 'Franc CFA (BCEAO)',
-    decimals: 0,
-  ),
-  AppCurrency(
     code: 'XAF',
     symbol: 'FCFA',
     name: 'Franc CFA (BEAC)',
     decimals: 0,
   ),
+  AppCurrency(code: 'EUR', symbol: '€', name: 'Euro'),
   AppCurrency(code: 'USD', symbol: r'$', name: 'Dollar américain'),
   AppCurrency(code: 'GBP', symbol: '£', name: 'Livre sterling'),
   AppCurrency(code: 'CHF', symbol: 'CHF', name: 'Franc suisse'),
@@ -66,7 +62,7 @@ const List<AppCurrency> kCurrencies = [
   AppCurrency(code: 'CDF', symbol: 'FC', name: 'Franc congolais', decimals: 0),
 ];
 
-/// Devise correspondant à un code ; l'euro par défaut si le code est inconnu ou absent.
+/// Devise correspondant à un code ; le franc CFA (XOF) par défaut si le code est inconnu ou absent.
 AppCurrency currencyByCode(String? code) {
   for (final c in kCurrencies) {
     if (c.code == code) return c;

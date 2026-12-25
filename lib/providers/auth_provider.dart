@@ -37,7 +37,7 @@ class AuthUser {
     this.avatar,
     this.location,
     this.bio,
-    this.currency = 'EUR',
+    this.currency = 'XOF',
     this.createdAt,
   });
 
@@ -71,7 +71,7 @@ class AuthUser {
       avatar: json['avatar'],
       location: json['location'],
       bio: json['bio'],
-      currency: (json['currency'] ?? 'EUR').toString(),
+      currency: (json['currency'] ?? 'XOF').toString(),
       createdAt:
           json['created_at'] != null
               ? DateTime.tryParse(json['created_at'].toString())
